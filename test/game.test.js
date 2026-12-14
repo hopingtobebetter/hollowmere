@@ -32,6 +32,61 @@ test("the 5–16 player deals have a village majority and add the correct roles"
   }
 });
 
+test("a five-player Seer gets one private clue containing one wolf and one living villager", () => {
+  const { room, role, choose, view, phase } = setup(5);
+  const seer = role("seer");
+  const wolf = role("wolf");
+  const prey = role("villager");
+  assert.match(view(seer).me.role.description, /two living suspects/);
+  assert.equal(view(seer).me.choice, null);
+  assert.deepEqual(view(seer).me.reports, []);
+  assert.throws(() => choose(seer, wolf), /can’t make/);
+
+  choose(wolf, prey);
+  phase();
+  assert.equal(prey.alive, false);
+  const reports = view(seer).me.reports;
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0].round, 1);
+  const names = Array.from(reports[0].text.matchAll(/“([^”]+)”/g), match => match[1]);
+  assert.equal(names.length, 2);
+  assert(names.includes(wolf.name));
+  const otherName = names.find(name => name !== wolf.name);
+  assert(room.players.some(player => player.name === otherName && player.role === "villager" && player.alive));
+  for (const player of room.players.filter(player => player !== seer)) assert.deepEqual(view(player).me.reports, []);
+  assert.equal(JSON.stringify(view()).includes(reports[0].text), false);
+
+  phase();
+  assert(view(seer).me.choice.targets.includes(wolf.id));
+  phase();
+  assert.equal(room.round, 2);
+  assert.equal(view(seer).me.choice, null);
+  phase();
+  assert.equal(view(seer).me.reports.length, 1);
+});
+
+test("a five-player Seer who falls on the first night receives no clue", () => {
+  const { role, choose, view, phase } = setup(5);
+  const seer = role("seer");
+  choose(role("wolf"), seer);
+  phase();
+  assert.equal(view(seer).me.alive, false);
+  assert.deepEqual(view(seer).me.reports, []);
+});
+
+test("six-player games and existing five-player saves keep exact Seer checks", () => {
+  for (const size of [5, 6]) {
+    const { room, role, choose, view, phase } = setup(size);
+    if (size === 5) delete room.twoSuspectClue;
+    const seer = role("seer");
+    const wolf = role("wolf");
+    assert(view(seer).me.choice.targets.includes(wolf.id));
+    choose(seer, wolf);
+    phase();
+    assert.equal(view(seer).me.reports[0].text, `${wolf.name} belongs to the Pack.`);
+  }
+});
+
 test("night actions stay private and resolve together, with protection and visit reports", () => {
   const { room, role, choose, view, phase, act } = setup(9);
   const wolves = room.players.filter(player => player.role === "wolf");

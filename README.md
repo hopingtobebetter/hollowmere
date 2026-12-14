@@ -32,8 +32,8 @@ For later sessions, use `cd ~/hollowmere && npm start`. iPhone and iPad players 
 
 ## How the game plays
 
-- **Night.** Everyone receives a secret role. Wolves vote for prey and can message other wolves. The Seer checks allegiance, the Warden protects a player, and the Tracker follows a visit. The Warden appears with 6 or more players, and the Tracker appears with 9 or more.
-- **Discussion and nominations.** Talk in person or use village chat. A living player who receives votes from more than half of the living village goes to trial. You can change your own choice until the phase ends.
+- **Night.** Everyone receives a secret role. Wolves vote for prey and can message other wolves. With exactly five players, the Seer receives one private clue if they survive the first night. It names two living suspects, exactly one of whom is a Werewolf. With six or more players, the Seer can check an allegiance every night. The Warden appears with 6 or more players and can protect someone. The Tracker appears with 9 or more and can follow a visit.
+- **Discussion and nominations.** Talk in person or use HOA Chat. A living player who receives votes from more than half of the living village goes to trial. You can change your own choice until the phase ends.
 - **Defense and verdict.** The accused has the floor. The other living players choose to exile, spare, or abstain. Exile must get more votes than spare. A tie spares the accused. Fallen players can watch, and their roles become public.
 - **Winning.** The Village wins when all wolves are gone. The Pack wins when it matches or outnumbers the remaining Village. If neither side prevails after the twelfth day, the game ends in a draw.
 

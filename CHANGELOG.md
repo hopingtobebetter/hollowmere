@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- In newly dealt five-player games, a Seer who survives the first night gets one private clue naming two living suspects. Exactly one is a Werewolf.
+- Renamed Village Chat to HOA Chat.
+
 ## 1.0.0
 
 - Added a standalone local Wi-Fi Werewolf game for 5–16 players, with QR invitations, a public TV view, and a responsive player interface.

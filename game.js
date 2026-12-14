@@ -29,6 +29,12 @@ const ROLES = {
   },
 };
 
+const TWO_SUSPECT_SEER = {
+  ...ROLES.seer,
+  ability: "Receive a two-suspect clue",
+  description: "If you survive the first night, your sheet names two living suspects at dawn. Exactly one is a Werewolf. You receive one vision per game.",
+};
+
 class GameError extends Error {}
 
 function requireGame(condition, message) {
@@ -43,7 +49,7 @@ function newRoom(code, host, requestId) {
   return {
     code, host, requestId, players: [], settings: { ...DURATIONS }, phase: "lobby", phaseId: 0,
     deadline: null, pausedMs: null, round: 0, accused: null, winner: null,
-    choices: {}, events: [], messages: [], packMessages: [], lastVerdict: null,
+    choices: {}, events: [], messages: [], packMessages: [], lastVerdict: null, twoSuspectClue: false,
   };
 }
 
@@ -86,6 +92,7 @@ function startRound(room, connected, now, pick = randomInt) {
     [deck[index], deck[end]] = [deck[end], deck[index]];
   }
   room.players.forEach((player, index) => { player.role = deck[index]; });
+  room.twoSuspectClue = room.players.length === MIN_PLAYERS;
   room.round = 1;
   announce(room, "The village has gone dark. Night 1 begins.");
   changePhase(room, "night", now);
@@ -112,6 +119,7 @@ function optionTargets(room, player) {
 function mayChoose(room, player) {
   if (!player?.alive) return false;
   if (room.phase === "verdict") return player.id !== room.accused;
+  if (room.phase === "night" && room.twoSuspectClue && player.role === "seer") return false;
   return room.phase === "nomination" || (room.phase === "night" && player.role !== "villager");
 }
 
@@ -160,7 +168,7 @@ function resolveNight(room, now) {
   const warden = players.find(player => player.role === "warden");
   const protectedPlayer = targetOf(warden);
   const seer = players.find(player => player.role === "seer");
-  const checked = targetOf(seer);
+  const checked = room.twoSuspectClue ? null : targetOf(seer);
   const tracker = players.find(player => player.role === "tracker");
   const followed = targetOf(tracker);
 
@@ -182,6 +190,13 @@ function resolveNight(room, now) {
   }
   if (prey && prey !== protectedPlayer) eliminate(room, prey, "was lost overnight");
   else announce(room, "Dawn breaks. Everyone survived the night.");
+  if (room.twoSuspectClue && room.round === 1 && seer?.alive) {
+    const villagers = players.filter(player => player.alive && player !== seer && player.role !== "wolf");
+    const suspects = [wolves[0], villagers[randomInt(villagers.length)]];
+    if (randomInt(2)) suspects.reverse();
+    const [first, second] = suspects;
+    seer.reports.push({ round: room.round, text: `Your suspects are “${first.name}” and “${second.name}”. Exactly one is a Werewolf.` });
+  }
   if (!finishIfWon(room, now)) changePhase(room, "discussion", now);
 }
 
@@ -312,6 +327,7 @@ function applyAction(room, token, data, connected, now) {
 function viewRoom(room, token, connected, now) {
   const player = room.players.find(member => member.token === token);
   const role = player?.role;
+  const roleCard = role === "seer" && room.twoSuspectClue ? TWO_SUSPECT_SEER : role && ROLES[role];
   const host = token !== null && token === room.host;
   const hostOnline = connected.has(room.host);
   const counts = room.phase === "nomination" ? countChoices(Object.values(room.choices)) : {};
@@ -330,7 +346,7 @@ function viewRoom(room, token, connected, now) {
       role: !member.alive || room.phase === "finished" ? ROLES[member.role].name : null,
       nominations: counts[member.id] ?? 0,
     })),
-    me: player ? { id: player.id, alive: player.alive, role: role && ROLES[role], reports: player.reports, choice,
+    me: player ? { id: player.id, alive: player.alive, role: roleCard, reports: player.reports, choice,
       pack: role === "wolf" ? room.players.filter(member => member.role === "wolf" && member !== player).map(member => member.name) : [],
     } : null,
     deck: roleDeck(room.players.length).map(key => ROLES[key].name),

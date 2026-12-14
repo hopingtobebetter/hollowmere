@@ -283,9 +283,9 @@ function chatPanel(state) {
   const messages = pack ? state.packMessages : state.messages;
   const canChat = ready && (pack || state.chat === "village");
   if (!messages.length && !canChat) return "";
-  return `<section class="panel chat"><h2>${pack ? "Pack chat" : "Village chat"}</h2>
+  return `<section class="panel chat"><h2>${pack ? "Pack chat" : "HOA Chat"}</h2>
     ${messages.length ? `<ol class="chat-log" id="chat-log" aria-label="Chat messages" tabindex="0">${messages.map(item => `<li><strong>${escapeHtml(item.name)}</strong> <span>${escapeHtml(item.message)}</span></li>`).join("")}</ol>` : '<p class="muted">No messages yet.</p>'}
-    ${canChat ? `<form id="chat-form" data-channel="${pack ? "pack" : "village"}"><label class="sr-only" for="chat-text">Message</label><div class="inline-field"><input id="chat-text" name="text" autocomplete="off" placeholder="${pack ? "Message the pack" : "Message the village"}" required maxlength="280"><button class="secondary" type="submit">Send</button></div></form>` : ""}</section>`;
+    ${canChat ? `<form id="chat-form" data-channel="${pack ? "pack" : "village"}"><label class="sr-only" for="chat-text">Message</label><div class="inline-field"><input id="chat-text" name="text" autocomplete="off" placeholder="${pack ? "Message the pack" : "Message the HOA"}" required maxlength="280"><button class="secondary" type="submit">Send</button></div></form>` : ""}</section>`;
 }
 
 function logPanel(state) {
